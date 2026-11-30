@@ -3,10 +3,13 @@ import { Button } from '../ui/button'
 import { Checkbox } from '@radix-ui/react-checkbox'
 import { Link } from 'react-router'
 import { Bookmark, Calendar, Compass, Menu, PlusCircle, Search, Sparkles, User, X } from 'lucide-react'
+import { useSelector } from 'react-redux'
 
 function Navbar() {
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+
+  const favorites = useSelector((state) => state.favorites.items)
 
   return (
 
@@ -50,6 +53,12 @@ function Navbar() {
           >
             <Bookmark className="w-4 h-4" />
             <span>Saved</span>
+            {
+              favorites.length > 0 && (<span className='w-5 h- 5 rounded-full bg-orange-100 text-[#E65100] text-[11px]
+            font-bold flex items-center justify-center'>
+                {favorites.length}
+              </span>
+              )}
 
           </Link>
 
