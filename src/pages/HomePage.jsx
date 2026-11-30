@@ -118,19 +118,19 @@ export default function Home() {
     async function loadingHomePage() {
       setIsLoading(true)
       try {
-        let data = await api.get(
+        let {data} = await api.get(
           "/api/events/featured")
         setFeaturedEvents(data)
       } catch (error) { }
 
       try {
-        let data = await api.get(
+        let {data} = await api.get(
           "/api/categories",);
         setCategories(data);
       } catch (error) { }
 
       try {
-        let data = await api.get(
+        let {data} = await api.get(
           "/api/events?limit=8&sort=startDate&order=asc",);
         setTrendingEvents(data);
       } catch (error) { }

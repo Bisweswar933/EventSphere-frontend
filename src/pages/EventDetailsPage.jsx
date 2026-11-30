@@ -30,11 +30,11 @@ export default function EventDetailsPage() {
             setIsLoading(true)
             try {
                 let
-                    data = await api.get(`/api/events/${slug}`);
+                    {data} = await api.get(`/api/events/${slug}`);
                 setEvent(data);
 
                 let
-                    reviews = await api.get(`/api/events/${data.id || data._id}/reviews`);
+                    {data : reviews} = await api.get(`/api/events/${data.id || data._id}/reviews`);
                 setReviews(reviews);
 
             } catch (error) {
