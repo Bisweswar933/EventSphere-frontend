@@ -9,9 +9,11 @@ export function useEventFilters() {
         return {
             format: searchParams.get("format") || "",
             isPaid: isPaidParams === "true" ? true : isPaidParams === "false" ? false : "",
-            category: searchParams.get("category") ||"",
-            search : searchParams.get("search") || "",
-            city : searchParams.get("city") || "All",
+            category: searchParams.get("category") || "",
+            search: searchParams.get("search") || "",
+            city: searchParams.get("city") || "All",
+            sort: searchParams.get("sort") || "startDate_asc",
+            order: searchParams.get("order") || "asc",
         };
     }, [searchParams]);
 
@@ -38,15 +40,29 @@ export function useEventFilters() {
             params.set("isPaid", String(filters.isPaid));
         }
         if (filters.category) {
-            params.set("category",String( filters.category));
+            params.set("category", String(filters.category));
         }
-           if (filters.search) {
+        if (filters.search) {
             params.set("search", String(filters.search));
         }
         if (filters.city !== "All") {
             params.set("city", String(filters.city));
         }
+        if (filters.sort) {
+            params.set("sort", String(filters.sort));
+        }
+        if (filters.order) {
+            params.set("order", String(filters.order));
+        }
         return params.toString();
+    }
+
+    const hasActiveFilters = useMemo(() => {
+        return Boolean(filters.search || filters.category || filters.city !== "All" || filters.city !== "All" || filters.isPaid !== "" || filters.format || filters.sort !== "startDate_asc" || filters.order !== "asc");
+    }, [filters]);
+
+    function resetFilters() {
+        setSearchParams(new URLSearchParams());
     }
 
     return {
@@ -54,5 +70,7 @@ export function useEventFilters() {
         updateParams,
         searchParams,
         filters,
+        hasActiveFilters,
+        resetFilters
     }
 }
