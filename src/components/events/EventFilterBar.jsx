@@ -1,7 +1,7 @@
 import { useDebounce } from "@/hooks/useDebounce";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import api from "@/lib/axios";
-import { set } from "date-fns";
+import { parseISO, format } from "date-fns";
 import { Calendar, ChevronDown, MapPin, RotateCcw, Search, X } from "lucide-react";
 import { memo, useEffect, useMemo, useState } from "react";
 import { DayPicker } from "react-day-picker";
@@ -31,7 +31,10 @@ export const EventFilterBar = memo(() => {
     const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
     const [calendarTab, setCalendarTab] = useState("dates");
     const isDebouncing = searchVal.trim() !== filters.search.trim();
-    const [range, setRange] = useState({ from: undefined, to: undefined });
+    const [range, setRange] = useState({
+        from: filters.startDate ? parseISO(filters.startDate) : undefined,
+        to: filters.endDate ? parseISO(filters.endDate) : undefined,
+    });
 
     function handleFormatChange(format) {
 
@@ -49,9 +52,60 @@ export const EventFilterBar = memo(() => {
 
     }
 
-    function handleRangeSelect(range, triggerDate) {
-        setRange(range);
+
+    function clearDates(e) {
+        e.preventDefault();
+        setRange({ from: undefined, to: undefined });
+        updateParams({ startDate: null, endDate: null });
     }
+
+    function handleRangeSelect(_, triggerDate) {
+        if (!triggerDate) {
+            setRange({ from: undefined, to: undefined });
+            updateParams({ startDate: null, endDate: null });
+            return;
+        }
+
+        let clickedTime = new Date(triggerDate).getTime(); // converted into timestamp
+        let fromTime = range.from ? new Date(range.from).getTime() : undefined;
+        let toTime = range.to ? new Date(range.to).getTime() : undefined;
+        let hasRangeActive = Boolean(fromTime && toTime && fromTime !== toTime);
+
+        let nextRange;
+
+        // if (clickedTime === fromTime || clickedTime === toTime) {
+        //   // double click
+        //   nextRange = { from: triggerDate, to: triggerDate };
+        // } else if (clickedTime < fromTime) {
+        //   // clicked on past date -> reset
+        //   nextRange = { from: triggerDate, to: triggerDate };
+        // } else if (hasRangeActive) {
+        //   //if full range was active
+        //   nextRange = { from: triggerDate, to: triggerDate };
+        // } else if (clickedTime > fromTime) {
+        //   // clicked on future date -> select range
+        //   nextRange = { from: range.from, to: triggerDate };
+        // } else {
+        //   //inital/ single click
+        //   nextRange = { from: triggerDate, to: triggerDate };
+        // }
+
+        if (!hasRangeActive && clickedTime > fromTime) {
+            // clicked on future date -> select range
+            nextRange = { from: range.from, to: triggerDate };
+        } else {
+            //inital/ single click
+            nextRange = { from: triggerDate, to: triggerDate };
+        }
+
+        setRange(nextRange);
+        updateParams({
+            startDate: format(nextRange.from, "yyyy-MM-dd"),
+            endDate: format(nextRange.to, "yyyy-MM-dd"),
+        });
+    }
+
+
 
     function handleIsPaid(entry) {
         updateParams({ isPaid: entry })
@@ -264,6 +318,7 @@ export const EventFilterBar = memo(() => {
                                 <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-3">
 
                                     <button
+                                        onClick={clearDates}
                                         type="button"
                                         className="text-xs text-stone-600 hover:text-stone-900 font-semibold cursor-pointer underline underline-offset-4"
                                     >
@@ -300,7 +355,10 @@ export const EventFilterBar = memo(() => {
                 {/* Reset Filters CTA */}
                 {hasActiveFilters && (<button
                     type="button"
-                    onClick={resetFilters}
+                    onClick={() => {
+                        resetFilters();
+                        clearSearch("");
+                    }}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 cursor-pointer"
                 >
                     <RotateCcw className="w-3.5 h-3.5" />
