@@ -69,7 +69,7 @@ export function useEventFilters() {
         return Boolean(filters.search ||
             filters.category ||
             filters.city !== "All" ||
-            filters.city !== "All" ||
+
             filters.isPaid !== "" ||
             filters.format ||
             filters.sort !== "startDate_asc" ||

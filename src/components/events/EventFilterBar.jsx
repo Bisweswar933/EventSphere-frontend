@@ -7,7 +7,6 @@ import {
     endOfMonth,
     format,
     isSaturday,
-    isSunday,
     nextSaturday,
     parseISO,
     startOfMonth,
@@ -42,18 +41,23 @@ export const EventFilterBar = memo(() => {
     const [calendarTab, setCalendarTab] = useState("dates");
     const isDebouncing = searchVal.trim() !== filters.search.trim();
     const [range, setRange] = useState({
-        from: filters.startDate ? parseISO(filters.startDate) : undefined,
-        to: filters.endDate ? parseISO(filters.endDate) : undefined,
+        from: filters.startDate ? parseISO(filters.startDate) : null,
+        to: filters.endDate ? parseISO(filters.endDate) : null,
     });
 
     const [isMobile, setIsMobile] = useState(false);
     const datePickerRef = useRef(null);
 
     useEffect(() => {
-        if (filters.search !== searchVal && filters.search === "") {
-            setSearchVal("")
-        }
+            setSearchVal(filters.search)
     }, [filters.search])
+
+    useEffect(() => {
+        setRange({
+            from: filters.startDate ? parseISO(filters.startDate) : null,
+            to: filters.endDate ? parseISO(filters.endDate) : null,
+        })
+    }, [filters.startDate, filters.endDate])
 
     function handleFormatChange(format) {
 
@@ -512,7 +516,7 @@ export const EventFilterBar = memo(() => {
                     type="button"
                     onClick={(e) => {
                         resetFilters();
-                        clearDate(e)
+                        // clearDate(e)
                         setIsDatePickerOpen(false)
                     }}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 rounded-xl transition-colors shrink-0 cursor-pointer"
