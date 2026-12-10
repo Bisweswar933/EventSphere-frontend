@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useSearchParams } from "react-router";
 
 export function useEventFilters() {
@@ -66,12 +66,22 @@ export function useEventFilters() {
     }
 
     const hasActiveFilters = useMemo(() => {
-        return Boolean(filters.search || filters.category || filters.city !== "All" || filters.city !== "All" || filters.isPaid !== "" || filters.format || filters.sort !== "startDate_asc" || filters.order !== "asc");
+        return Boolean(filters.search ||
+            filters.category ||
+            filters.city !== "All" ||
+            filters.city !== "All" ||
+            filters.isPaid !== "" ||
+            filters.format ||
+            filters.sort !== "startDate_asc" ||
+            filters.order !== "asc") ||
+            filters.startDate ||
+            filters.endDate
     }, [filters]);
 
-    function resetFilters() {
+
+    const resetFilters = useCallback(() => {
         setSearchParams(new URLSearchParams());
-    }
+    }, [setSearchParams]);
 
     return {
         apiQueryString,
@@ -79,6 +89,6 @@ export function useEventFilters() {
         searchParams,
         filters,
         hasActiveFilters,
-        resetFilters
+        resetFilters,
     }
 }
