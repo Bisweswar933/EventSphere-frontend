@@ -47,7 +47,7 @@ export default function DashboardPage() {
     try {
       const { data } = await api.get("/api/dummy/events/my/stats");
       setStats(data);
-    } catch (error) {}
+    } catch (error) { }
   }
 
   async function getAnalytics() {
@@ -55,7 +55,7 @@ export default function DashboardPage() {
     try {
       const { data } = await api.get("/api/dummy/events/my/analytics");
       setAnalytics(data);
-    } catch (error) {}
+    } catch (error) { }
     setIsLoading(false);
   }
 
@@ -193,11 +193,10 @@ export default function DashboardPage() {
                 type="button"
                 key={id}
                 onClick={() => setTab(id)}
-                className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
-                  tab === id
-                    ? "bg-[#1a1a1a] text-white shadow-sm"
-                    : "text-stone-600 hover:bg-stone-100"
-                }`}
+                className={`px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${tab === id
+                  ? "bg-[#1a1a1a] text-white shadow-sm"
+                  : "text-stone-600 hover:bg-stone-100"
+                  }`}
               >
                 {title} {total > 0 && `(${total})`}
               </button>
@@ -249,9 +248,42 @@ export default function DashboardPage() {
               <div className="h-64 w-full flex flex-col justify-between pt-4">
                 <ResponsiveContainer>
                   <AreaChart data={analytics.attendanceTrend}>
-                    <XAxis dataKey={"month"} />
-                    <YAxis />
-                    <CartesianGrid />
+                    <linearGradient
+                      id="attendeeGrad"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop
+                        offset="0%"
+                        stopColor="#E65100"
+                        stopOpacity={0.22}
+                      />
+                      <stop
+                        offset="75%"
+                        stopColor="#E65100"
+                        stopOpacity={0.05}
+                      />
+                      <stop offset="100%" stopColor="#E65100" stopOpacity={0} />
+                    </linearGradient>
+                    <XAxis
+                      axisLine={false}
+                      tickLine={false}
+                      dataKey={"month"}
+                      tick={{ fontSize: 11, fill: "#888" }}
+                    />
+                    <YAxis
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fontSize: 11, fill: "#888" }}
+                    />
+                    <CartesianGrid
+                      vertical={false}
+                      strokeDasharray="3 3"
+                      stroke="#F2EFE8"
+                    />
+
                     <Tooltip
                       contentStyle={{
                         backgroundColor: "#FFFFFF",
@@ -264,9 +296,10 @@ export default function DashboardPage() {
                     <Area
                       type="monotone"
                       dataKey="attendees"
-                      stroke="#8884d8"
-                      activeDot={{ stroke: "#8884d8" }}
-                      fillOpacity={0}
+                      stroke="#E65100"
+                      strokeWidth={2.5}
+                      fillOpacity={1}
+                      fill="url(#attendeeGrad)"
                     />
                   </AreaChart>
                 </ResponsiveContainer>

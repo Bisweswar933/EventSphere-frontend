@@ -1,4 +1,5 @@
 
+import { formatPrice } from "@/lib/utils";
 import { format } from "date-fns";
 import { Calendar, Delete, DeleteIcon, MapPin, Trash } from "lucide-react";
 import QRCode from "react-qr-code";
@@ -44,7 +45,7 @@ export default function TicketPassCard({ ticket }) {
           <div className="flex items-center gap-4 text-xs text-stone-600 font-medium flex-wrap pt-1">
             <span className="flex items-center gap-1.5 text-stone-800">
               <Calendar className="w-3.5 h-3.5 text-[#E65100]" />
-              {format(new Date(startDate), "EE, MMM dd, yyyy") }
+              {format(new Date(startDate), "EE, MMM dd, yyyy")}
             </span>
             <span>•</span>
             <span className="flex items-center gap-1.5 text-stone-800">
@@ -69,7 +70,7 @@ export default function TicketPassCard({ ticket }) {
               Total
             </p>
             <p className="font-bold text-stone-900 text-right">
-              ₹{totalAmount}
+              {formatPrice(totalAmount)}
             </p>
           </div>
         </div>
@@ -89,7 +90,7 @@ export default function TicketPassCard({ ticket }) {
             Digital Pass
           </p>
           <div className="w-24 h-24 bg-white p-2 rounded-2xl border border-[#DDD9CE] shadow-sm flex items-center justify-center mx-auto text-4xl">
-            <QRCode value={qrCodeString}/>
+            <QRCode value={qrCodeString} />
           </div>
           <p className="text-[10px] text-stone-400 font-mono">
             Present at venue entrance
@@ -100,7 +101,7 @@ export default function TicketPassCard({ ticket }) {
           type="button"
           className="text-xs text-rose-600 hover:text-rose-800 hover:underline flex items-center gap-1 cursor-pointer"
         >
-          <Trash className="w-3.5 h-3.5"/> Cancel Booking
+          <Trash className="w-3.5 h-3.5" /> Cancel Booking
         </button>
       </div>
     </div>
